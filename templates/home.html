@@ -10,6 +10,10 @@
     .note { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
     .note h3 { margin: 0 0 0.5rem; }
     a.btn { display: inline-block; background: #1a2540; color: #fff; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
+    .user-info { font-size: 0.9rem; color: #555; }
+    button.logout { background: none; border: 1px solid #ccc; border-radius: 6px; padding: 0.3rem 0.75rem; font-size: 0.85rem; cursor: pointer; color: #555; }
+    button.logout:hover { background: #f5f5f5; }
   </style>
 </head>
 <body>
@@ -18,7 +22,16 @@
 
   <a class="btn" href="{{ url_for('new_note') }}">+ New note</a>
 
-  <h2 style="margin-top: 2rem;">Your notes ({{ notes|length }})</h2>
+  <form method="GET" action="/" style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+    <input name="q" value="{{ query }}" placeholder="Search notes…" style="flex: 1; padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;">
+    <button type="submit" style="background: #1a2540; color: #fff; border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-size: 1rem;">Search</button>
+  </form>
+
+  {% if query %}
+    <h2 style="margin-top: 2rem;">Results for '{{ query }}' ({{ notes|length }})</h2>
+  {% else %}
+    <h2 style="margin-top: 2rem;">Your notes ({{ notes|length }})</h2>
+  {% endif %}
   {% if notes %}
     {% for note in notes %}
       <div class="note">
@@ -27,7 +40,11 @@
       </div>
     {% endfor %}
   {% else %}
-    <p>No notes yet.</p>
+    {% if query %}
+      <p>No notes match '{{ query }}'.</p>
+    {% else %}
+      <p>No notes yet.</p>
+    {% endif %}
   {% endif %}
 </body>
 </html>
