@@ -18,7 +18,18 @@ def create_app() -> Flask:
 
     @app.route("/")
     def home():
-        return render_template("home.html", notes=app.notes)
+        q = (request.args.get("q") or "").strip()
+        if q:
+            term = q.lower()
+            filtered = [
+                n for n in app.notes
+                if term in n.get("title", "").lower()
+                or term in n.get("body", "").lower()
+                or any(term in tag.lower() for tag in n.get("tags", []))
+            ]
+        else:
+            filtered = app.notes
+        return render_template("home.html", notes=filtered, query=q)
 
     @app.route("/notes/new", methods=["GET", "POST"])
     def new_note():
@@ -37,3 +48,8 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     create_app().run(debug=True, port=5000)
+
+def average_rating(ratings):
+    if not ratings:
+        return None
+    return sum(ratings) / len(ratings)
